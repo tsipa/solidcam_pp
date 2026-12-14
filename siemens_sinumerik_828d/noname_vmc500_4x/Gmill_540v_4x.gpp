@@ -686,8 +686,28 @@ endp
 endp
 
 @usr_workpiece_begin
+    ; The body buffer goes into the CAM-Part folder (path_part), not next to full_g_file_name: that
+    ; is the G-code folder of the CAM settings, which SolidCAM does not create for a VERICUT run (it
+    ; writes the NC into the CAM-Part folder) and which can be a network share. If '!!open file!!'
+    ; cannot create the file, SolidCAM drops the body without an error and '!!copy file!!' inserts
+    ; nothing: the NC ended at WORKPIECE(...). The folder separator is the character before
+    ; g_file_name in full_g_file_name, so the post has no backslash literal (GPPL escaping unverified).
+    ; Without path_part, or with an unexpected full_g_file_name, the old path is kept.
+    local integer iSep
+    local string sSep
     if !bWorkpieceBuffered
         sWorkpieceBodyPath = full_g_file_name + '.workpiece.tmp'
+        iSep = strlen(full_g_file_name) - strlen(g_file_name)
+        if path_part ne '' and iSep > 0
+            if right(full_g_file_name, strlen(g_file_name)) eq g_file_name
+                sSep = substr(full_g_file_name, iSep, 1)
+                if right(path_part, 1) eq sSep
+                    sWorkpieceBodyPath = path_part + g_file_name + '.workpiece.tmp'
+                else
+                    sWorkpieceBodyPath = path_part + sSep + g_file_name + '.workpiece.tmp'
+                endif
+            endif
+        endif
         call @usr_workpiece_data
         {nl, '!!open file=' sWorkpieceBodyPath '!!'}
         bWorkpieceBuffered = true

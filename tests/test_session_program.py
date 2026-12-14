@@ -214,7 +214,8 @@ def tool_list(tools, source=None, fourth_axis_used=True, during_tool_change=Fals
     UNVERIFIED.
     """
     s = Session(source=source, options=options, fourth_axis_used=fourth_axis_used,
-                full_g_file_name='C:\\cam\\tool_list.mpf', **TOOL_LIST_STOCK)
+                g_file_name='tool_list.mpf', full_g_file_name='C:\\cam\\tool_list.mpf',
+                path_part='C:\\part', **TOOL_LIST_STOCK)
     if during_tool_change:
         s.ev('change_tool', first_tool=True, tool_number=tools[0]['tool_number'],
              next_tool_number=tools[0]['tool_number'])

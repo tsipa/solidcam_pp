@@ -90,7 +90,7 @@ DRILL_DEFAULTS = dict(
 
 # Inputs @start_of_file needs for its header (header=True).
 HEADER_DEFAULTS = dict(
-    part_name='P1', g_file_name='P1.mpf', full_g_file_name='C:\\cam\\P1.mpf',
+    part_name='P1', g_file_name='P1.mpf', full_g_file_name='C:\\cam\\P1.mpf', path_part='C:\\part',
     program_number=1, date='26-Oct-2026', time='14:41:00', remark='', tool_message='',
 )
 

@@ -24,6 +24,7 @@ _TRANSFORM = ('angle_4x_around_x', 'angle_4x_around_x_dir', 'x_angle_const_z', '
 
 EVENT_CONTRACTS = {
     'start_of_file': ('part_name', 'program_number', 'date', 'time', 'g_file_name', 'full_g_file_name',
+                      'path_part',
                       'stock_x', 'stock_y', 'stock_z', 'stock_x_minus', 'stock_y_minus',
                       'stock_z_plus', 'stock_z_minus', 'target_z_minus', 'fourth_axis_used'),
     'def_tool': ('tool_number', 'tool_offset', 'tool_length', 'holder_name', 'tool_message',
@@ -92,7 +93,8 @@ _TYPES = {
                 'clear_change_after_gen'),
     'logical': ('first_tool', 'last_tool', 'x5_job', 'fourth_axis_used', 'skipline', 'blknum_exist',
                 'blknum_gen', 'remove_blanks', 'line_labels'),
-    'string': ('part_name', 'date', 'time', 'g_file_name', 'full_g_file_name', 'job_name', 'job_type',
+    'string': ('part_name', 'date', 'time', 'g_file_name', 'full_g_file_name', 'path_part', 'job_name',
+               'job_type',
                'msg', 'message', 'home_user_name', 'tool_message', 'holder_name', 'msg_mill_tool1',
                'msg_mill_tool2', 'msg_mill_tool3', 'msg_mill_tool4', 'msg_mill_tool5',
                'prev_command', 'next_command', 'feed_type', 'dir5a', 'arc_direction', 'arc_plane',
@@ -143,7 +145,8 @@ CONSTANT_STATUS = {name: 'used-by-4x-gpp' for name in ('xy', 'zx', 'yz', 'cw', '
 # Format-valid stand-ins for strings redacted by trace.sanitize().
 REDACTION_SUBSTITUTES = {
     'date': '01-JAN-2000', 'time': '12:00:00', 'part_name': 'PART', 'g_file_name': 'PART.MPF',
-    'full_g_file_name': 'C:\\CAM\\PART.MPF', 'job_name': 'JOB', 'home_user_name': 'G54',
+    'full_g_file_name': 'C:\\CAM\\PART.MPF', 'path_part': 'C:\\CAM', 'job_name': 'JOB',
+    'home_user_name': 'G54',
     'msg': '', 'message': '', 'tool_message': '', 'holder_name': 'HOLDER',
     'msg_mill_tool1': '', 'msg_mill_tool2': '', 'msg_mill_tool3': '', 'msg_mill_tool4': '',
     'msg_mill_tool5': '', 'job_type': 'profile', 'feed_type': 'feed_rate',

@@ -16,8 +16,8 @@ STOCK = dict(stock_z_plus=19.5, stock_z_minus=-19.5, target_z_minus=-13,
              stock_x_minus=0, stock_y_minus=-19.5, stock_x=270, stock_y=39)
 
 
-def begin(source=None):
-    session = Session(source=source, header=True, fourth_axis_used=False, **STOCK)
+def begin(source=None, **files):
+    session = Session(source=source, header=True, fourth_axis_used=False, **STOCK, **files)
     session.ev('def_tool', **NO_TOOL_MESSAGES, **SIMPLE_TOOLS[0], next_command='@start_program')
     session.ev('start_program')
     return session
@@ -96,6 +96,32 @@ class WorkpieceBufferTests(unittest.TestCase):
                  "        {nl, 'WORKPIECE(,,' sWorkpieceArgs}")):
             with self.subTest(mutation=old):
                 assert_detected(self, check, mutate(old, new))
+
+    def test_body_buffer_lives_in_the_cam_part_folder(self):
+        """INDEPENDENT: the buffer is not put next to full_g_file_name. That is the G-code folder
+        of the CAM settings. On the post owner's VERICUT run of 2026-12-13 it did not exist
+        (Z:\\gcodes\\<part>), so '!!open file!!' made no file, SolidCAM dropped the body without
+        an error and the NC ended at WORKPIECE(...). The buffer goes into the CAM-Part folder
+        path_part instead. The separator comes from full_g_file_name; a trailing one on
+        path_part is not doubled. If path_part is empty or g_file_name does not end
+        full_g_file_name, the old path is kept."""
+        def opened(**files):
+            session = begin(**files)
+            lines = [line for line in session.text().splitlines() if line.startswith('!!open file=')]
+            self.assertEqual(len(lines), 1, session.text())
+            text = finish(session)
+            self.assertNotIn('!!', text)
+            return lines[0][len('!!open file='):-2]
+
+        self.assertEqual(opened(), 'C:\\part\\P1.mpf.workpiece.tmp')
+        self.assertEqual(opened(path_part='C:\\part\\'), 'C:\\part\\P1.mpf.workpiece.tmp')
+        self.assertEqual(opened(path_part='I:\\Solid\\a b', g_file_name='a_1_NC.mpf',
+                                full_g_file_name='Z:\\gcodes\\a b\\a_1_NC.mpf'),
+                         'I:\\Solid\\a b\\a_1_NC.mpf.workpiece.tmp')
+        self.assertEqual(opened(path_part=''), 'C:\\cam\\P1.mpf.workpiece.tmp')
+        self.assertEqual(opened(full_g_file_name='P1.mpf'), 'P1.mpf.workpiece.tmp')
+        self.assertEqual(opened(full_g_file_name='C:\\cam\\OTHER.mpf'),
+                         'C:\\cam\\OTHER.mpf.workpiece.tmp')
 
     def test_file_directive_model_preserves_order_and_cleans_up(self):
         """INDEPENDENT: open diverts output; copy inserts it at the current point."""
