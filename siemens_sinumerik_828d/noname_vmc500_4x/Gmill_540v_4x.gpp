@@ -690,21 +690,25 @@ endp
     ; is the G-code folder of the CAM settings, which SolidCAM does not create for a VERICUT run (it
     ; writes the NC into the CAM-Part folder) and which can be a network share. If '!!open file!!'
     ; cannot create the file, SolidCAM drops the body without an error and '!!copy file!!' inserts
-    ; nothing: the NC ended at WORKPIECE(...). The folder separator is the character before
-    ; g_file_name in full_g_file_name, so the post has no backslash literal (GPPL escaping unverified).
+    ; nothing: the NC ended at WORKPIECE(...). The folder separator is the character before the file
+    ; name in full_g_file_name, so the post has no backslash literal (GPPL escaping unverified); it
+    ; must also occur in path_part. SolidCAM sends g_file_name and path_part in upper case
+    ; (2026-12-13: 'ER32PLATE_1_NC.MPF', 'I:\SOLID\ER32_PLATE') and full_g_file_name as typed, so
+    ; only the length of g_file_name is used and the name is taken from full_g_file_name.
     ; Without path_part, or with an unexpected full_g_file_name, the old path is kept.
     local integer iSep
-    local string sSep
+    local string sSep sName
     if !bWorkpieceBuffered
         sWorkpieceBodyPath = full_g_file_name + '.workpiece.tmp'
         iSep = strlen(full_g_file_name) - strlen(g_file_name)
         if path_part ne '' and iSep > 0
-            if right(full_g_file_name, strlen(g_file_name)) eq g_file_name
-                sSep = substr(full_g_file_name, iSep, 1)
+            sSep = substr(full_g_file_name, iSep, 1)
+            sName = right(full_g_file_name, strlen(g_file_name))
+            if instr(path_part, sSep) > 0
                 if right(path_part, 1) eq sSep
-                    sWorkpieceBodyPath = path_part + g_file_name + '.workpiece.tmp'
+                    sWorkpieceBodyPath = path_part + sName + '.workpiece.tmp'
                 else
-                    sWorkpieceBodyPath = path_part + sSep + g_file_name + '.workpiece.tmp'
+                    sWorkpieceBodyPath = path_part + sSep + sName + '.workpiece.tmp'
                 endif
             endif
         endif

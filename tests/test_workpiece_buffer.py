@@ -103,8 +103,8 @@ class WorkpieceBufferTests(unittest.TestCase):
         (Z:\\gcodes\\<part>), so '!!open file!!' made no file, SolidCAM dropped the body without
         an error and the NC ended at WORKPIECE(...). The buffer goes into the CAM-Part folder
         path_part instead. The separator comes from full_g_file_name; a trailing one on
-        path_part is not doubled. If path_part is empty or g_file_name does not end
-        full_g_file_name, the old path is kept."""
+        path_part is not doubled. If path_part is empty, or the character before the file name
+        in full_g_file_name is not a separator of path_part, the old path is kept."""
         def opened(**files):
             session = begin(**files)
             lines = [line for line in session.text().splitlines() if line.startswith('!!open file=')]
@@ -118,6 +118,11 @@ class WorkpieceBufferTests(unittest.TestCase):
         self.assertEqual(opened(path_part='I:\\Solid\\a b', g_file_name='a_1_NC.mpf',
                                 full_g_file_name='Z:\\gcodes\\a b\\a_1_NC.mpf'),
                          'I:\\Solid\\a b\\a_1_NC.mpf.workpiece.tmp')
+        # SolidCAM 2024, 2026-12-13: g_file_name and path_part arrive in upper case, full_g_file_name
+        # as typed; a case-sensitive suffix check kept the old path on the machine.
+        self.assertEqual(opened(path_part='I:\\SOLID\\ER32_PLATE', g_file_name='ER32PLATE_1_NC.MPF',
+                                full_g_file_name='Z:\\gcodes\\er32plate\\er32plate_1_NC.mpf'),
+                         'I:\\SOLID\\ER32_PLATE\\er32plate_1_NC.mpf.workpiece.tmp')
         self.assertEqual(opened(path_part=''), 'C:\\cam\\P1.mpf.workpiece.tmp')
         self.assertEqual(opened(full_g_file_name='P1.mpf'), 'P1.mpf.workpiece.tmp')
         self.assertEqual(opened(full_g_file_name='C:\\cam\\OTHER.mpf'),
