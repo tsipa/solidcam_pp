@@ -261,6 +261,9 @@ class CoverageTests(unittest.TestCase):
         # a tool change and the stale apos/cpos reset at a job start (f6e4e4d, d3e51a6) add branches the
         # sessions do not reach (tests/test_indexing_link.py covers them), as do the compensation stops
         # at a drilling cycle and at a CYCLE832 deselection (2026-11-01; tests/test_cycle832.py).
+        # The CAM-link merge (1f7115f, bLinkMerge) is reached by the link steps after the feed_link
+        # retract of oracle_session (one held step, then a straight run merged before the rapid down);
+        # its safety-net flushes and end-of-job stop are covered by tests/test_motion_rapids.py.
         self.assertGreaterEqual(summary['percent'], 85.3)
         never = {name for name, count, hit, _ in summary['rows'] if count and not hit}
         # arc_yz, arc_zx, usr_side_arc_stop: no session has a YZ or ZX arc since they stop the post (ZX
@@ -271,14 +274,16 @@ class CoverageTests(unittest.TestCase):
         # which only the removed subprogram session recorded (tests/test_post_homing_reposition.py runs it).
         # usr_r1_wrong_way_stop: every session turns A the way CAM does (tests/test_rotary_direction_guard.py
         # runs it). usr_trc_cancel: every session deselects compensation on a linear block
-        # (tests/test_cutter_compensation.py::CompensationAtPostHomingTests runs it).
+        # (tests/test_cutter_compensation.py::CompensationAtPostHomingTests runs it). usr_link_last: the
+        # POST ERROR for a CAM-link rapid still held at a job, program or file end; every session ends
+        # its link runs (tests/test_motion_rapids.py LinkMergeTests runs it).
         unsupported = {'call_proc', 'proc', 'end_proc', 'loop', 'end_loop', 'change_ref_point', 'usr_unsupported_event',
                        'rotate', 'mirror', 'usr_unsupported_transform', 'usr_unsupported_motion_event',
                        'drill4x_pnt', 'drill4x_cartesian', 'drill4x_polar', 'move4x_polar', 'line4x_polar',
                        'arc_4x_polar', 'arc4x_polar', 'move4x_cartesian', 'line4x_cartesian', 'arc_4x_cartesian',
                        'arc4x_cartesian', 'arc_5x'}
         self.assertEqual(never, {'arc_yz', 'arc_zx', 'usr_side_arc_stop', 'usr_line_homed_return',
-                                 'usr_r1_wrong_way_stop', 'usr_trc_cancel'} | unsupported)
+                                 'usr_r1_wrong_way_stop', 'usr_trc_cancel', 'usr_link_last'} | unsupported)
         self.assertIn('Branch gaps', total.markdown(program))
 
     def test_coverage_file_merges_across_processes_and_ignores_mutants(self):

@@ -530,11 +530,89 @@
     "dir5a": "ccw"
    },
    "expect": {
-    "blocks": [
-     "G0 A=ACP(120)"
-    ],
+    "blocks": [],
     "absent": [
      "G75"
+    ]
+   }
+  },
+  {
+   "name": "move_5x",
+   "parameters": {
+    "xpos": 31,
+    "ypos": 0,
+    "zpos": 30,
+    "apos": 33,
+    "bpos": 0,
+    "dir5a": "ccw",
+    "next_command": "@move_5x"
+   },
+   "expect": {
+    "blocks": [
+     "G0 A=ACP(120)"
+    ]
+   }
+  },
+  {
+   "name": "move_5x",
+   "parameters": {
+    "xpos": 32,
+    "ypos": 0,
+    "zpos": 30,
+    "apos": 36,
+    "bpos": 0,
+    "dir5a": "ccw",
+    "next_command": "@move_5x"
+   },
+   "expect": {
+    "blocks": []
+   }
+  },
+  {
+   "name": "move_5x",
+   "parameters": {
+    "xpos": 33,
+    "ypos": 0,
+    "zpos": 30,
+    "apos": 39,
+    "bpos": 0,
+    "dir5a": "ccw",
+    "next_command": "@move_5x"
+   },
+   "expect": {
+    "blocks": []
+   }
+  },
+  {
+   "name": "move_5x",
+   "parameters": {
+    "xpos": 34,
+    "ypos": 0,
+    "zpos": 30,
+    "apos": 42,
+    "bpos": 0,
+    "dir5a": "ccw",
+    "next_command": "@move_5x"
+   },
+   "expect": {
+    "blocks": []
+   }
+  },
+  {
+   "name": "move_5x",
+   "parameters": {
+    "xpos": 34,
+    "ypos": 0,
+    "zpos": 10,
+    "apos": 42,
+    "bpos": 0,
+    "dir5a": "ccw",
+    "next_command": "@line_5x"
+   },
+   "expect": {
+    "blocks": [
+     "G0 X34 A=ACP(132)",
+     "Z10"
     ]
    }
   },
