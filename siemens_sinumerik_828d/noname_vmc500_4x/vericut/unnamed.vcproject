@@ -1095,7 +1095,7 @@
      Angle="45" MinLimit="0.025" MaxLimit="0.025" Tol="0" AutoLoadRew="off" AutoLoad="off"/>
     <Tool Change="tool_num" CutterVisible="all" HolderVisible="all" ShankVisible="all" Draw="translucent" Control="tip"
      HolderStockCollisionOnOff="on" HolderFixtureCollisionOnOff="on" CutterFixtureCollision="on" ShankFixtureCollision="on" ShankStockCollision="on" ShankPlungeError="on"
-     HolderStockNearMiss="2" HolderFixtureNearMiss="2" CutterFixtureNearMiss="2" ShankFixtureNearMiss="2" ShankStockDist="2" ShankPlungeTolerance="0.0500000007451"
+     HolderStockNearMiss="0" HolderFixtureNearMiss="2" CutterFixtureNearMiss="2" ShankFixtureNearMiss="2" ShankStockDist="2" ShankPlungeTolerance="0.0500000007451"
      Gouge="off" Tol="0.10000000149" Excess="off" Minimum="1"
      MinHeight="0" Clear="0" MinCalcKeep="off"/>
     <GCode Prog="tool_tip" Init="on" Comp="full" Type="scan_convert" Syntax="on" CheckTools="off"
