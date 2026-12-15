@@ -12,6 +12,15 @@ description: "Work safely with CGTech VERICUT project assets and control files: 
 - Repo Vericut destination relative to `%PP_REPO%`: `siemens_sinumerik_828d\noname_vmc500_4x\vericut`
 - Keep working Vericut files and repo Vericut files synchronized when the same file is intentionally changed in both places.
 
+## SolidCAM Tool Library
+
+Two libraries sit side by side in `siemens_sinumerik_828d\noname_vmc500_4x\tools`:
+
+- `ToolsAssemblies_v2.tls` is the new library: corrected cutter geometry and conservative cutting data. Use it for tool geometry, speeds and feeds. Source: `I:\Solid\tools\ToolsAssemblies_v2.tls`.
+- `ToolsAssemblies.tls` is the old library, kept unchanged. Source: `I:\Solid\tools\ToolsAssemblies.tls`.
+
+Copy each file only to the same file name; never overwrite one with the other.
+
 ## Workflow
 
 1. Identify the active Vericut file first: project (`.vcproject`), machine (`.mch`), control (`.ctl`), subprogram/cycle (`.spf`), config (`.ini`), or tooling data.
