@@ -14,12 +14,12 @@ description: "Work safely with CGTech VERICUT project assets and control files: 
 
 ## SolidCAM Tool Library
 
-Two libraries sit side by side in `siemens_sinumerik_828d\noname_vmc500_4x\tools`:
+The tool library is `siemens_sinumerik_828d\noname_vmc500_4x\tools\ToolsAssemblies_v2.tls`.
 
-- `ToolsAssemblies_v2.tls` is the new library: corrected cutter geometry and conservative cutting data. Use it for tool geometry, speeds and feeds. Source: `I:\Solid\tools\ToolsAssemblies_v2.tls`.
-- `ToolsAssemblies.tls` is the old library, kept unchanged. Source: `I:\Solid\tools\ToolsAssemblies.tls`.
-
-Copy each file only to the same file name; never overwrite one with the other.
+- Source: `I:\Solid\tools\ToolsAssemblies_v2.tls`. Copy it to the repo under the same name.
+- Use it for tool geometry, speeds and feeds.
+- The old `ToolsAssemblies.tls` was removed from the repo and from `I:\Solid\tools`; do not restore or use it.
+- The separate `vericut\ToolsAssemblies.tls` is Vericut tooling data, not this library; leave it alone unless asked.
 
 ## Workflow
 
