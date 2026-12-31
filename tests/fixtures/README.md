@@ -134,11 +134,14 @@ after changing the extractor.
 
 ## Additional recorded CAM fixtures
 
-`recorded_cam_001.trace.txt.xz` through `recorded_cam_006.trace.txt.xz` are
-six separate recordings exported with the current CAMDBG-aware extractor.
+`recorded_cam_001.trace.txt.xz` through `recorded_cam_007.trace.txt.xz` are
+seven separate recordings exported with the current CAMDBG-aware extractor.
 `recorded_cam_006` is a single simultaneous 4x chamfering job (rotations in G93)
 whose posted program ran on the machine on 2026-11-25 (COMPOF after CYCLE832,
 `tests/test_cycle832.py` SimultaneousCompressorTests).
+`recorded_cam_007` is a 15-operation indexed program (CoordSys angles 0, 19.5, -70.5,
+19.5 and 109.5): `angle_4x_around_x_dir` is `cw` when the angle grows and `ccw` when
+it falls, the opposite sense of `dir5a`.
 Each has a matching `.manifest.json` with source/content hashes, event counts,
 neutral identity counts and diagnostic recovery statistics. Source paths and
 original identity mappings are intentionally excluded. Operation aliases are
@@ -170,3 +173,4 @@ The XZ decoder can need roughly 65 MiB for its compression dictionary.
 | `recorded_cam_004` | 41,574 | 22,995 | 1,152,796 |
 | `recorded_cam_005` | 25,533 | 19,151 | 871,432 |
 | `recorded_cam_006` | 646 | 51 | 27,980 |
+| `recorded_cam_007` | 7,222 | 7,920 | 283,332 |

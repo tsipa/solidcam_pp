@@ -314,13 +314,13 @@ class IndexStopTests(unittest.TestCase):
                 self.assertNotIn('M1', blocks)
 
 
-def indexed_tool_change(source=None, direction='ccw', **options):
-    """first_job, then T2 for job op2 on a CoordSys at 90 (index position 2); returns the blocks of
+def indexed_tool_change(source=None, direction='ccw', angle=90, **options):
+    """first_job, then T2 for job op2 on a CoordSys at angle (index position 2); returns the blocks of
     that start_of_job."""
     p, _ = first_job(source, **options)
     p.ev('end_of_job', next_job_tool_number=2)
     p.ev('change_tool', tool_number=2, next_tool_number=1, first_tool=False, last_tool=True, xnext=0, ynext=0)
-    p.ev('tmatrix', angle_4x_around_x=90, angle_4x_around_x_dir=direction, position=2)
+    p.ev('tmatrix', angle_4x_around_x=angle, angle_4x_around_x_dir=direction, position=2)
     return p.ev('start_of_job', job_name='op2', next_job_tool_number=0)
 
 
@@ -379,15 +379,15 @@ class IndexAtToolChangeTests(unittest.TestCase):
 
     def check_unhomed_index_follows_the_word(self, source=None):
         try:
-            blocks = indexed_tool_change(source, 'cw', bHometc=False, i4xIndexClearanceMode=1, bHomeroth=False)
+            blocks = indexed_tool_change(source, 'cw', angle=270, bHometc=False, i4xIndexClearanceMode=1, bHomeroth=False)
         except UnsupportedGPPL as stop:
             self.fail(f'the index of a tool change stopped the post: {stop}')
-        self.assertIn('G0 G17 G90 G54 A=ACN(90)', blocks)
+        self.assertIn('G0 G17 G90 G54 A=ACN(270)', blocks)
 
     def test_unhomed_index_of_a_tool_change_follows_the_word(self):
-        """INDEPENDENT: an index turns A the way its word says (angle_4x_around_x_dir), like every
-        index and every turn after a Z homing; the wrong-way stop (PP-060) is for CAM motion. Here
-        'cw' 0 -> 90 (ACN, -270 degrees) with no homing at all."""
+        """INDEPENDENT: an index turns A the shorter way, also where CAM's angle goes the long way;
+        the wrong-way stop (PP-060) is for CAM motion. Here 0 -> 270 (ACN, -90 degrees for CAM's
+        +270) with no homing at all."""
         self.check_unhomed_index_follows_the_word()
 
     def test_removing_an_index_duty_is_detected(self):

@@ -453,6 +453,24 @@
    }
   },
   {
+   "name": "fourth_axis",
+   "parameters": {
+    "angle": 225
+   }
+  },
+  {
+   "name": "fourth_axis",
+   "parameters": {
+    "angle": 270
+   }
+  },
+  {
+   "name": "fourth_axis",
+   "parameters": {
+    "angle": 180
+   }
+  },
+  {
    "name": "end_of_job",
    "parameters": {
     "next_job_tool_number": 2,

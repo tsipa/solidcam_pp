@@ -1,4 +1,4 @@
-"""Whole recorded SolidCAM programs through the post: tests/fixtures/recorded_cam_001..006.
+"""Whole recorded SolidCAM programs through the post: tests/fixtures/recorded_cam_001..007.
 
 Each recording is SolidCAM's own input for a real program (native trace, tests/fixtures/README.md).
 support/recorded.py decompresses it in memory and replays every event through the tested GPP with
@@ -18,7 +18,7 @@ checks every G41/G42 of their NC against the compressor rule of tests/test_cycle
 g93_blocks_run_without_the_compressor (INDEPENDENT) every G93 block against the 4x rule there.
 
 recorded_cam_001 (155k events: about 60 s and 2 GB) runs only with PP_RECORDED_ALL=1; the other
-five take about 20 s. The replays run on the GPPL engine's session emulator
+six take about 20 s. The replays run on the GPPL engine's session emulator
 (pp_tests/gppl/session.py). reference_multijob is not replayed: recorded_cam_001 is the same
 program recorded again with arc_size at 9 decimals (tests/fixtures/README.md).
 """
@@ -93,6 +93,17 @@ def g93_with_compressor(nc):
     return blocks, problems
 
 
+def rotary_turns(nc):
+    """The signed turns of the ACP/ACN words of an NC program, from the A position before each."""
+    turns, position = [], None
+    for mode, target in re.findall(r'\bA=(DC|ACP|ACN)\(([\d.]+)\)', nc):
+        target = float(target)
+        if mode != 'DC':
+            turns.append((target - position) % 360 if mode == 'ACP' else -((position - target) % 360))
+        position = target
+    return turns
+
+
 class RecordedReplayTests(unittest.TestCase):
     def assert_posts_to_end_of_file(self, name):
         result = replay_of(name)
@@ -155,6 +166,25 @@ class RecordedReplayTests(unittest.TestCase):
         in G93) must post to @end_of_file without a POST ERROR."""
         self.assert_posts_to_end_of_file('recorded_cam_006')
 
+    def test_recorded_cam_007_posts_to_end_of_file(self):
+        """INDEPENDENT: SolidCAM's input of a real program (15 operations, indexes at 0, 19.5, -70.5, 19.5
+        and 109.5) must post to @end_of_file without a POST ERROR."""
+        self.assert_posts_to_end_of_file('recorded_cam_007')
+
+    def test_recorded_indexes_turn_the_shorter_way(self):
+        """INDEPENDENT: geometry. No A word of the recorded programs with indexes turns more than half a
+        turn (their simultaneous moves do not either). recorded_cam_007 turned 340.5, 270, 270 and
+        270 degrees where 19.5, 90, 90 and 90 are enough."""
+        names = ['recorded_cam_002', 'recorded_cam_005', 'recorded_cam_007']
+        if os.environ.get(ALL_ENV) == '1':
+            names.insert(0, 'recorded_cam_001')
+        for name in names:
+            with self.subTest(name):
+                turns = rotary_turns(replay_of(name).nc)
+                self.assertEqual([turn for turn in turns if abs(turn) > 180.001], [], name)
+                if name == 'recorded_cam_007':
+                    self.assertEqual([round(turn, 3) for turn in turns], [19.5, -90, 90, 90])
+
     def test_recorded_cam_001_nc_matches_pin(self):
         """CHARACTERIZATION: the NC of recorded_cam_001 is the pinned one."""
         self.assert_nc_matches_pin('recorded_cam_001')
@@ -178,6 +208,10 @@ class RecordedReplayTests(unittest.TestCase):
     def test_recorded_cam_006_nc_matches_pin(self):
         """CHARACTERIZATION: the NC of recorded_cam_006 is the pinned one."""
         self.assert_nc_matches_pin('recorded_cam_006')
+
+    def test_recorded_cam_007_nc_matches_pin(self):
+        """CHARACTERIZATION: the NC of recorded_cam_007 is the pinned one."""
+        self.assert_nc_matches_pin('recorded_cam_007')
 
     def test_g93_blocks_run_without_the_compressor(self):
         """INDEPENDENT: machine 2026-11-25 (tests/test_cycle832.py SimultaneousCompressorTests): under

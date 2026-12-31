@@ -22,10 +22,12 @@ Oracles used below (each test names the one it relies on):
 * Recorded SolidCAM data (tests/fixtures/shit2_contiguous_link.json): apos
   0 -> 3.035 arrives with dir5a='ccw' and is posted as A=ACP(3.035). So 'ccw'
   means increasing apos, and with the shipped iR1dir=-1 the machine A is +apos.
-  This backs the dir5a mapping only. The same cw->ACN / ccw->ACP mapping for
-  angle_4x_around_x_dir (index moves) is bff5ed0's design; no recorded data
-  shows what that input means, so tests that rely on it pin commit intent
-  (corrections to history-rotary-03 and pp-region-4-cycles-rotary-09).
+  This backs the dir5a mapping only. angle_4x_around_x_dir (index moves) has the
+  opposite sense: in recorded_cam_001, 002, 005 and 007 it is 'cw' whenever
+  angle_4x_around_x grows (or stays) and 'ccw' whenever it falls, the sign of the
+  plain difference (-90 -> 180 is 'cw', 270 degrees). bff5ed0 read it like dir5a and
+  turned every index the long way. An index now turns the shorter way; the CAM
+  direction decides a half turn only (cw = ACP, ccw = ACN).
 * The machine angle is (-angle) * iR1dir summed over the CoordSys (tmatrix),
   4x-transform, cpos and apos contributions (GPP @usr_r1pos_calc). Only the
   apos sign is backed by recorded data (the shit2 and slide fixtures exercise
@@ -177,23 +179,24 @@ class RotaryChecks:
 
     # bff5ed0: index moves take their direction from the index, never from a stale dir5a
     def check_index_direction_ignores_stale_dir5a(self, source=None):
-        for index_dir, stale_dir5a, cut_apos, mode in (('ccw', 'cw', -10, 'ACP'), ('cw', 'ccw', 10, 'ACN')):
+        for index_dir, stale_dir5a, cut_apos, angle, word in (('cw', 'cw', -10, 90, ('ACP', 90.0)),
+                                                              ('ccw', 'ccw', 10, -90, ('ACN', 270.0))):
             engine = motion_engine(source)
             engine.set(bR1forceOutput=False, opposite_z_angle_const_y=0)
             cut = event(engine, 'line_5x', ('apos',), apos=cut_apos, dir5a=stale_dir5a)
             self.assertEqual(len(rotary_words(cut)), 1, cut)
             event(engine, 'end_of_job')   # the 5x job ends; the next job starts with an index
-            text = event(engine, 'fourth_axis', angle=90, angle_4x_around_x_dir=index_dir)
-            self.assertEqual(rotary_words(text), [(mode, 90.0)], (index_dir, text))
+            text = event(engine, 'fourth_axis', angle=angle, angle_4x_around_x_dir=index_dir)
+            self.assertEqual(rotary_words(text), [word], (index_dir, text))
             self.assertTrue(homed_before_first_rotary(text), text)
         # tmatrix index between jobs (apos back at 0 for the indexed job)
         engine = motion_engine(source)
         engine.set(bR1forceOutput=False)
-        event(engine, 'line_5x', ('apos',), apos=10, dir5a='ccw')
+        event(engine, 'line_5x', ('apos',), apos=-10, dir5a='cw')
         event(engine, 'end_of_job')
         event(engine, 'tmatrix', angle_4x_around_x=90, apos=0)
         text = event(engine, 'start_of_job', angle_4x_around_x_dir='cw')
-        self.assertEqual(rotary_words(text), [('ACN', 90.0)], text)
+        self.assertEqual(rotary_words(text), [('ACP', 90.0)], text)
         self.assertTrue(homed_before_first_rotary(text), text)
 
     # 8966d35 contract, guaranteed since bff5ed0
@@ -212,21 +215,45 @@ class RotaryChecks:
             text = self.posted(lambda: event(engine, procedure, ('apos',), apos=apos, dir5a=direction),
                                repr((procedure, previous, apos, direction)))
             self.assertEqual(rotary_words(text), [expected], (procedure, previous, apos, direction, text))
-        engine = motion_engine(source)
-        engine.set(bR1forceOutput=False, bR1useDir5a=False, nPR1pos=0, opposite_z_angle_const_y=0)
-        text = event(engine, 'fourth_axis', angle=180, angle_4x_around_x_dir='cw')
-        self.assertEqual(rotary_words(text), [('ACN', 180.0)], text)
+        # An index: 'cw' is a growing CAM angle (recorded_cam_005: 0 -> 180 'cw', 180 -> 0 'ccw').
+        for direction, mode in (('cw', 'ACP'), ('ccw', 'ACN')):
+            engine = motion_engine(source)
+            engine.set(bR1forceOutput=False, bR1useDir5a=False, nPR1pos=0, opposite_z_angle_const_y=0)
+            text = event(engine, 'fourth_axis', angle=180, angle_4x_around_x_dir=direction)
+            self.assertEqual(rotary_words(text), [(mode, 180.0)], text)
         # Without a known direction a half turn must stop the post, never be emitted.
         for direction in ('', 'none'):
             engine = motion_engine(source)
             engine.set(bR1forceOutput=False, nPR1pos=0)
             self.assert_stops_with_post_error(
                 engine, lambda: event(engine, 'line_5x', ('apos',), apos=180, dir5a=direction), repr(direction))
+            engine = motion_engine(source)
+            engine.set(bR1forceOutput=False, bR1useDir5a=False, nPR1pos=0, opposite_z_angle_const_y=0)
+            self.assert_stops_with_post_error(
+                engine, lambda: event(engine, 'fourth_axis', angle=180, angle_4x_around_x_dir=direction),
+                f'index {direction!r}')
+
+    # recorded_cam_001, 002, 005, 007: an index turns the shorter way whatever CAM's direction says
+    def check_index_turns_the_shorter_way(self, source=None):
+        # (A before, CAM angle, CAM direction = sign of the plain angle difference, word)
+        cases = [(0, 19.5, 'cw', ('ACP', 19.5)), (19.5, -70.5, 'ccw', ('ACN', 289.5)),
+                 (289.5, 19.5, 'cw', ('ACP', 19.5)), (19.5, 109.5, 'cw', ('ACP', 109.5)),
+                 (270, 180, 'cw', ('ACN', 180.0)),       # CAM -90 -> 180: 'cw', 270 degrees
+                 (0, 179.999, 'ccw', ('ACP', 179.999)), (0, 180.001, 'cw', ('ACN', 180.001)),
+                 (90, 0, '', ('ACN', 0.0))]
+        for previous, angle, direction, word in cases:
+            engine = motion_engine(source)
+            engine.set(bR1forceOutput=False, bR1useDir5a=False, nPR1pos=previous, nPR1postemp=previous,
+                       opposite_z_angle_const_y=0)
+            text = event(engine, 'fourth_axis', angle=angle, angle_4x_around_x_dir=direction)
+            self.assertEqual(rotary_words(text), [word], (previous, angle, direction, text))
 
     # bff5ed0: 4x events select ACP/ACN from dir5a and restore bR1useDir5a
     def check_4x_events_take_direction_from_dir5a(self, source=None):
         for procedure in ('line_4x', 'move_4x'):
-            for dir5a, index_dir, cpos, word in (('ccw', 'cw', 30, ('ACP', 30.0)), ('cw', 'ccw', -30, ('ACN', 330.0))):
+            for dir5a, index_dir, cpos, word in (('ccw', 'cw', 30, ('ACP', 30.0)), ('cw', 'ccw', -30, ('ACN', 330.0)),
+                                                 # more than half a turn: CAM's way, not the shorter one
+                                                 ('ccw', 'ccw', 200, ('ACP', 200.0)), ('cw', 'cw', -200, ('ACN', 160.0))):
                 engine = motion_engine(source)
                 # Outside the 4x/5x wrappers the post keeps bR1useDir5a false.
                 engine.set(bR1useDir5a=False, bR1forceOutput=False)
@@ -328,10 +355,11 @@ class RotaryChecks:
         rewind = session.text(mark)
         self.assertEqual(rotary_words(rewind), [('ACP', 37.0)], rewind)
         self.assertTrue(homed_before_first_rotary(rewind), rewind)
-        # The unwind direction comes from angle_4x_around_x_dir: neither cw nor ccw stops the post.
+        # The unwind takes the shorter way: it needs no CAM direction.
         session = two_tools()
-        self.assert_stops_with_post_error(
-            session.engine, lambda: session.next_tool(3, 4, angle_4x_around_x_dir=''), 'empty index direction')
+        mark = session.mark()
+        session.next_tool(3, 4, angle_4x_around_x_dir='')
+        self.assertEqual(rotary_words(session.text(mark)), [('ACN', 0.0)], session.text(mark))
 
     def check_secondary_rotation_adds_no_extra_rotation(self, source=None):
         for setup in ({'x_angle_const_z': 90}, {'bpos': 90}):
@@ -374,11 +402,15 @@ REVERSIONS = [
     ('tool-change rapid drops a changed A', 'bff5ed0', 'check_toolchange_rapid_emits_changed_a', [
         ("    if change(nR1pos) or bR1forceOutput\n        call @usr_r1_output\n",
          "    if change(nR1pos) or bR1forceOutput\n        iR1dirMode = 0\n", 1)]),
-    ('index direction words swapped', 'bff5ed0', 'check_index_direction_ignores_stale_dir5a', [
-        ('        if angle_4x_around_x_dir eq cw\n            iR1dirMode = 1\n        else\n'
-         '            if angle_4x_around_x_dir eq ccw\n                iR1dirMode = 2',
-         '        if angle_4x_around_x_dir eq cw\n            iR1dirMode = 2\n        else\n'
-         '            if angle_4x_around_x_dir eq ccw\n                iR1dirMode = 1', 1)]),
+    ('index direction words swapped', 'mutation', 'check_index_direction_ignores_stale_dir5a', [
+        ('            if nShortTurn > 0\n', '            if nShortTurn < 0\n', 1)]),
+    ('half-turn index words swapped', 'bff5ed0', 'check_half_turn_moves_have_explicit_direction', [
+        ('            if angle_4x_around_x_dir eq cw\n                iR1dirMode = 2\n',
+         '            if angle_4x_around_x_dir eq cw\n                iR1dirMode = 1\n', 1)]),
+    ('index turns by the sign of the CAM angle difference', 'mutation', 'check_index_turns_the_shorter_way', [
+        ('        if abs(nShortTurn) > 179.9995\n', '        if true\n', 1)]),
+    ('index does not wrap the turn', 'mutation', 'check_index_turns_the_shorter_way', [
+        ('            nShortTurn = nShortTurn - 360\n', '            nShortTurn = nShortTurn\n', 1)]),
     ('index moves use dir5a', 'bff5ed0', 'check_index_direction_ignores_stale_dir5a', [
         ('    if bR1useDir5a\n        if dir5a eq cw', '    if true\n        if dir5a eq cw', 1)]),
     ('4x/5x wrappers do not reset bR1useDir5a', 'bff5ed0', 'check_index_direction_ignores_stale_dir5a', [
@@ -388,9 +420,8 @@ REVERSIONS = [
      'check_half_turn_moves_have_explicit_direction', [
         ('    if bR1useDir5a\n        if dir5a eq cw\n            iR1dirMode = 1',
          '    iR1dirMode = 3\n    if false\n        if dir5a eq cw\n            iR1dirMode = 1', 1),
-        ('        if angle_4x_around_x_dir eq cw\n            iR1dirMode = 1\n        else\n'
-         '            if angle_4x_around_x_dir eq ccw\n                iR1dirMode = 2\n            endif\n        endif\n',
-         '', 1)]),
+        ('    else\n        nShortTurn = nR1pos - nPR1pos\n',
+         '    endif\n    if false\n        nShortTurn = nR1pos - nPR1pos\n', 1)]),
     ('unknown dir5a defaults to ACP', 'bff5ed0', 'check_half_turn_moves_have_explicit_direction', [
         ('            if dir5a eq ccw\n                iR1dirMode = 2\n            endif\n',
          '            iR1dirMode = 2\n', 1)]),
@@ -455,21 +486,24 @@ class RotaryRegressionTests(RotaryChecks, unittest.TestCase):
 
     def test_index_direction_ignores_stale_dir5a(self):
         """INDEPENDENT (commit intent, bff5ed0) for the direction SOURCE: @fourth_axis
-        and tmatrix indexes take ACP/ACN from angle_4x_around_x_dir, never from the
-        dir5a left over by the previous 5x job. CHARACTERIZATION for the mapping
-        itself: cw -> ACN / ccw -> ACP for angle_4x_around_x_dir is bff5ed0's design
-        (a consistency pin with the dir5a mapping); no recorded data shows what that
-        input means (corrections to history-rotary-03, pp-region-4-cycles-rotary-09).
-        The expected 90 follows the GPP sign convention for the CoordSys/transform
-        angle. Canonical index-direction test."""
+        and tmatrix indexes never take ACP/ACN from the dir5a left over by the
+        previous 5x job; they turn the shorter way. The expected 90 follows the GPP
+        sign convention for the CoordSys/transform angle."""
         self.check_index_direction_ignores_stale_dir5a()
+
+    def test_index_turns_the_shorter_way(self):
+        """INDEPENDENT: geometry and the recorded angles and directions of recorded_cam_007
+        (0, 19.5, -70.5, 19.5, 109.5) and 001 (-90 -> 180 'cw'). The tool is homed for an
+        index, so the way is free to choose; before, the post turned 270 to 340.5 degrees
+        where 19.5 to 90 were enough. Canonical index-direction test."""
+        self.check_index_turns_the_shorter_way()
 
     def test_half_turn_moves_have_explicit_direction(self):
         """INDEPENDENT: 8966d35 'Guard ambiguous A-axis modulo moves' and bff5ed0:
         at exactly 180 deg the direction of a DC move is the control's tie-break
         rule, which need not match the CAM direction, so half turns carry ACP/ACN
-        (dir5a mapping: recorded shit2 data; the @fourth_axis case relies on the
-        bff5ed0 angle_4x_around_x_dir mapping, a commit-intent pin). A half turn
+        (dir5a mapping: recorded shit2 data; the @fourth_axis cases: recorded_cam_005,
+        where 'cw' is the growing angle). A half turn
         without a known direction stops the post (POST ERROR) instead of guessing;
         that part is a structural guard, because whether SolidCAM ever sends a dir5a
         other than cw/ccw on a changed A is unverified."""
@@ -565,10 +599,9 @@ class RotaryDesignPins(RotaryChecks, unittest.TestCase):
         change on, @usr_tc_init_gmstates sets the CAM inputs apos/bpos/cpos to 0
         (the second tool change skips that branch, see PP-027). Between two 5x jobs
         at A37 the tool-change rapid unwinds to A=ACN(0), the first move of the next
-        job homes again and rewinds to A=ACP(37). The unwind takes its direction
-        from angle_4x_around_x_dir, so a value other than cw/ccw stops the post.
-        Alternatives for the owner: keep A at the job angle across the tool change
-        (no unwind), or unwind with a direction that cannot abort. This pins the
+        job homes again and rewinds to A=ACP(37). The unwind turns the shorter way.
+        Alternative for the owner: keep A at the job angle across the tool change
+        (no unwind). This pins the
         current behaviour, not a desired one. UNVERIFIED inputs: the session keeps
         the last CAM apos (37) through @end_of_job/@change_tool/@start_of_job (apos
         carry-over between jobs, the PP-005 assumption; without it the zeroing is a

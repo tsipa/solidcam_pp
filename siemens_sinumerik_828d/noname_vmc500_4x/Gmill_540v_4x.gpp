@@ -3249,8 +3249,13 @@ endp
 endp
 
 @usr_r1_select_dir
-    ; ACN (1) or ACP (2) from the CAM rotation direction: dir5a for 4x/5x moves (bR1useDir5a), else the
-    ; 4x transform direction. Any other value leaves iR1dirMode as it is.
+    ; ACN (1) or ACP (2). 4x/5x moves (bR1useDir5a): CAM's direction dir5a, cw = ACN, ccw = ACP.
+    ; Any other A turn (index, tool-change unwind): the shorter way between the two printed positions.
+    ; angle_4x_around_x_dir is only the sign of CAM's plain angle difference (recorded_cam_001, 002,
+    ; 005, 007: cw = the angle grows, the opposite sense of dir5a), so -90 -> 180 says cw, 270 degrees.
+    ; It decides a half turn only, where both ways are equal: cw = ACP, ccw = ACN. Any other value of
+    ; the direction there leaves iR1dirMode as it is (usr_r1_output stops).
+    local numeric nShortTurn
     if bR1useDir5a
         if dir5a eq cw
             iR1dirMode = 1
@@ -3260,11 +3265,26 @@ endp
             endif
         endif
     else
-        if angle_4x_around_x_dir eq cw
-            iR1dirMode = 1
-        else
-            if angle_4x_around_x_dir eq ccw
+        nShortTurn = nR1pos - nPR1pos
+        if nShortTurn > 180.0005
+            nShortTurn = nShortTurn - 360
+        endif
+        if nShortTurn < -180.0005
+            nShortTurn = nShortTurn + 360
+        endif
+        if abs(nShortTurn) > 179.9995
+            if angle_4x_around_x_dir eq cw
                 iR1dirMode = 2
+            else
+                if angle_4x_around_x_dir eq ccw
+                    iR1dirMode = 1
+                endif
+            endif
+        else
+            if nShortTurn > 0
+                iR1dirMode = 2
+            else
+                iR1dirMode = 1
             endif
         endif
     endif

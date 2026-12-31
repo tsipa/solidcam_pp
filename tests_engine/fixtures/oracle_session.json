@@ -414,12 +414,12 @@
    },
    "expect": {
     "contains": [
-     "G54 A=ACN(90)"
+     "G54 A=ACP(90)"
     ],
     "order": [
      "M1",
      "G75 Z1=0.",
-     "A=ACN(90)"
+     "A=ACP(90)"
     ]
    }
   },

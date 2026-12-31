@@ -1,6 +1,6 @@
 """Replays of the recorded SolidCAM programs and the pins of their NC.
 
-tests/fixtures/recorded_cam_001..005.trace.txt.xz are native SolidCAM input traces
+tests/fixtures/recorded_cam_001..007.trace.txt.xz are native SolidCAM input traces
 (tests/fixtures/README.md). replay(name) decompresses one in memory, parses it with
 pp_tests/trace.py and replays every event through the tested GPP and its VMID (PP_TEST_SOURCE,
 support.paths) with the session API (pp_tests.gppl.session, preset 'session', GPPL_POLICY
@@ -26,7 +26,7 @@ from pathlib import Path
 
 from .paths import FIXTURES, PP, ROOT, VMID
 
-RECORDINGS = tuple(f'recorded_cam_{number:03d}' for number in range(1, 7))
+RECORDINGS = tuple(f'recorded_cam_{number:03d}' for number in range(1, 8))
 PINS = FIXTURES / 'recorded_cam_nc_pins.json'
 CHUNK = 1000
 # The replays an open registry entry stops: name -> (id, event, pattern of the error). The

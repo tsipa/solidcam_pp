@@ -54,10 +54,11 @@ class SessionReplayTests(unittest.TestCase):
                              'G1 G41 Y30 Z-5 F600', 'X40', 'G2 X50 Y20 AR=90', 'G1 Y0', 'G0 Z50', 'G40 X50 Y0',
                              'M9', 'M5', 'CYCLE832(0,0,1)', 'M1', 'T2', 'MSG("D_PECK")', 'X25 Y15',
                              'MCALL CYCLE83 (30,0,2,-20,,,4,4,,0.5,1,1)',
-                             'X45', 'MCALL', 'G54 A=ACN(90)', 'MSG("F_SIDE_A90")', 'CYCLE832(0.1,3,1)',
+                             'X45', 'MCALL', 'G54 A=ACP(90)', 'MSG("F_SIDE_A90")', 'CYCLE832(0.1,3,1)',
                              'CYCLE832(0,0,1)', 'M0', ';CHECK PART', 'MSG("F_5X")', 'G0 A=ACP(100)', 'G1 G93 Z5 A=ACP(110) F19.769', 'G94 Z30 F300',
                              'G0 A=ACP(120)',
-                             'A=ACN(135)', 'M30']
+                             # indexes: a half turn (CAM 'cw'), then across 0 both ways
+                             'A=ACP(135)', 'A=ACP(315)', 'A=ACP(0)', 'A=ACN(270)', 'M30']
         position = 0
         for token in expected_in_order:
             found = next((i for i in range(position, len(lines)) if lines[i] == token), None)

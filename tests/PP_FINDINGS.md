@@ -93,7 +93,7 @@ Canonical `@known_defect` tests: 38. `@covers` references: 115.
 | [ENGINE-020](#engine-020) | low | uncertain | F | Identifiers inside '(expr)' output tokens get their change flags cleared | `test_expression_output_token_keeps_operand_change_flags` |
 | [DESIGN-001](#design-001) | low | uncertain | C | CAM-link trust: a rapid that descends inside a confirmed link keeps the authorization, and any positive Z step (0.001 mm) authorizes an unhomed rotation | pinned only (@covers) |
 | [DESIGN-004](#design-004) | low | confirmed | C | In confirmed CAM links the rotary block always precedes the XYZ block, even when Z rises in the same event | pinned only (@covers) |
-| [DESIGN-005](#design-005) | low | uncertain | B | A tool change zeroes CAM apos/bpos/cpos, so A unwinds/rewinds between 5x jobs and the direction comes from angle_4x_around_x_dir (abort if not cw/ccw) | pinned only (@covers) |
+| [DESIGN-005](#design-005) | low | uncertain | B | A tool change zeroes CAM apos/bpos/cpos, so A unwinds/rewinds between 5x jobs (the shorter way) | pinned only (@covers) |
 | [DESIGN-006](#design-006) | low | confirmed | C | Single origin: the shipped home_number maps every CoordSys to G54 and newshift/ORGXYZ are computed but unused | pinned only (@covers) |
 | [DESIGN-007](#design-007) | low | confirmed | B | Non-zero secondary rotation (bpos / x_angle_const_z) is silently ignored apart from the old vertical-head toggle | pinned only (@covers) |
 
@@ -757,13 +757,13 @@ Canonical `@known_defect` tests: 38. `@covers` references: 115.
 
 ### DESIGN-005
 
-**A tool change zeroes CAM apos/bpos/cpos, so A unwinds/rewinds between 5x jobs and the direction comes from angle_4x_around_x_dir (abort if not cw/ccw)**
+**A tool change zeroes CAM apos/bpos/cpos, so A unwinds/rewinds between 5x jobs (the shorter way)**
 
 - Severity: low
 - Confidence: uncertain
 - Reachability: Default config, tool change between simultaneous jobs.
 - Location: GPP @usr_tc_init_gmstates L908-913 (apos/bpos/cpos = 0); @usr_ct_after L836-849; @usr_r1_select_dir L2371-2376 (abort L2397-2401)
-- Evidence that would settle it: Trace showing angle_4x_around_x_dir at a tool change; owner policy for the rewind.
+- Evidence that would settle it: Owner policy for the rewind.
 - Owner area: B (rotary: r1pos/select_dir/output, modulo range, iR1dir, index direction, move_4x, 3-axis limit, home_data)
 - Source findings: history-rotary-12, pp-weird-hunter-14
 - Reproduced by: none (owner decision; pinned by the CHARACTERIZATION test below)

@@ -920,11 +920,11 @@ _ENTRIES = [
        'confirmed',
        'Owner policy (rise first vs rotate first within a confirmed link).',
        ['pp3-rising-link-rotary-order'], 'C'),
-    _d('DESIGN-005', 'A tool change zeroes CAM apos/bpos/cpos, so A unwinds/rewinds between 5x jobs and the '
-       'direction comes from angle_4x_around_x_dir (abort if not cw/ccw)', 'low',
+    _d('DESIGN-005', 'A tool change zeroes CAM apos/bpos/cpos, so A unwinds/rewinds between 5x jobs '
+       '(the shorter way)', 'low',
        'Default config, tool change between simultaneous jobs.',
        'uncertain',
-       'Trace showing angle_4x_around_x_dir at a tool change; owner policy for the rewind.',
+       'Owner policy for the rewind.',
        ['history-rotary-12', 'pp-weird-hunter-14'], 'B'),
     _d('DESIGN-006', 'Single origin: the shipped home_number maps every CoordSys to G54 and newshift/ORGXYZ are '
        'computed but unused', 'low',

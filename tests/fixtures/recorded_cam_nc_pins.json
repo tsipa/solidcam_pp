@@ -5,7 +5,7 @@
   "recorded_cam_001": {
    "events": 154996,
    "nc_lines": 153876,
-   "sha256": "f5a3cb5e6ecec20c7d468725fdf6d6b06312b6a89b5ce9c0a9f0929f95747d6b",
+   "sha256": "3f3f8e0caa89c91b7de8ecec4513f287103bcf689f3865f16959d69654c3d298",
    "chunks": [
     "f2b91f4b3d48",
     "8caff714d41e",
@@ -23,7 +23,7 @@
     "a71325c004f6",
     "db626cbd777f",
     "49d29c650821",
-    "a7c720d39e00",
+    "c73b9ef06686",
     "067f1846e2c2",
     "f1ed5676a56e",
     "94bd899a2423",
@@ -58,7 +58,7 @@
     "75d938797f8e",
     "31f9bbcaa3b1",
     "1d144340185b",
-    "f54710617e12",
+    "38f207a5b225",
     "8712f53849ca",
     "386f3b7f6d39",
     "af2fdc08414e",
@@ -75,7 +75,7 @@
     "540cd8b90e5c",
     "7fbdabb66d84",
     "49eb939c9566",
-    "070831bfd4d8",
+    "274781cc2012",
     "21c0ec2af2f3",
     "640235a7fb81",
     "0f3cab2ac593",
@@ -88,8 +88,8 @@
     "f965de8679ba",
     "80799757cf91",
     "687acd22aa03",
-    "b74772002f38",
-    "52f8d1f5af62",
+    "68135ec34aa4",
+    "3e7a9b70651a",
     "e0260449146f",
     "9d891e2ae7f0",
     "d001b1e64a4d",
@@ -118,10 +118,10 @@
     "4b798f8deb07",
     "4615886804d8",
     "ab6a9e3dda7a",
-    "f90189ebe8fb",
-    "9dde012b9d43",
-    "fd4057296c8d",
-    "9b5edb19a04a",
+    "766b791074e9",
+    "66d29cd66322",
+    "4ef1bed24c77",
+    "806255895bd2",
     "77aa94b262bb",
     "d8e53ec5c89e",
     "72b8d83ca361",
@@ -132,7 +132,7 @@
     "80ceac28c451",
     "d3e86d30827e",
     "513b6862dd62",
-    "f1102b5dd4cd",
+    "bf7aba5f6422",
     "ff292166d55d",
     "8f4b298c2bba",
     "701948a9a83e",
@@ -143,7 +143,7 @@
     "7c4c1702572b",
     "dd6f3b79cf69",
     "5b2b1010a61e",
-    "d776b5cadb0b",
+    "7ef4a176a804",
     "065163869b6e",
     "f6a5b453eeef",
     "92e759e15c32",
@@ -156,21 +156,21 @@
     "e21bfb947ba3",
     "f55eddbcce5c",
     "c6ed3f8cc00c",
-    "0a1d079ceb8c",
+    "02e2d11ee811",
     "719dea14ee4e",
     "acd55b2118a7",
     "a16c1515f20a",
     "397a66554009"
    ],
-   "gpp_blob": "b69e13a811f78063958700c229a134fd9dd96aa7",
+   "gpp_blob": "187ab8e1d16ba6c821533b36b23dc7c7d4a789f2",
    "vmid_blob": "f6c88b748fe4b7f4f94c0f73591668164517f34c"
   },
   "recorded_cam_002": {
    "events": 11832,
    "nc_lines": 12215,
-   "sha256": "9f5ebe431093fd00ff3c0ec3c06150db6f887e952b09a975be5ce1f9f4924bfd",
+   "sha256": "16a8f6c6b42084e390c3ae1418f69a195d281309ac6963159ba8e05fff9b259f",
    "chunks": [
-    "d7d47c513fb2",
+    "d59d9015592c",
     "87969955f4c9",
     "f3ad18299041",
     "25663b355d19",
@@ -184,7 +184,7 @@
     "8b7ba9fec906",
     "bf828051aa9d"
    ],
-   "gpp_blob": "b69e13a811f78063958700c229a134fd9dd96aa7",
+   "gpp_blob": "187ab8e1d16ba6c821533b36b23dc7c7d4a789f2",
    "vmid_blob": "f6c88b748fe4b7f4f94c0f73591668164517f34c"
   },
   "recorded_cam_003": {
@@ -256,7 +256,7 @@
   "recorded_cam_005": {
    "events": 25534,
    "nc_lines": 25392,
-   "sha256": "bba20c61e18b2543ecc3748abeb3542a92bba3f53e983d7429befa330f694a82",
+   "sha256": "9c4a1a56972c8ad48aea96a50dc71e281e3a2fd287a1c176f562ec59105b881a",
    "chunks": [
     "5e783ff687f7",
     "aee3dc516931",
@@ -281,11 +281,11 @@
     "716b6b2b7ff9",
     "9e0e87996f13",
     "3a2b0f8fd6f7",
-    "d47e2de7de46",
-    "d7624e3a0489",
+    "4661690dfde9",
+    "ba747948fb3a",
     "b9e35560fa54"
    ],
-   "gpp_blob": "b69e13a811f78063958700c229a134fd9dd96aa7",
+   "gpp_blob": "187ab8e1d16ba6c821533b36b23dc7c7d4a789f2",
    "vmid_blob": "f6c88b748fe4b7f4f94c0f73591668164517f34c"
   },
   "recorded_cam_006": {
@@ -296,6 +296,22 @@
     "c8bc8f60f0f9"
    ],
    "gpp_blob": "92f3aaf471f8242829eecbde838c621a0b1721a1",
+   "vmid_blob": "f6c88b748fe4b7f4f94c0f73591668164517f34c"
+  },
+  "recorded_cam_007": {
+   "events": 7223,
+   "nc_lines": 6912,
+   "sha256": "9eab4a22f9132d59de5c3b8bca98a144a439e06202e4f1431b6dd28d882b58b5",
+   "chunks": [
+    "f04115d719c3",
+    "c363eba03682",
+    "4632bff7b425",
+    "b1b8084bfbfc",
+    "0c9184718064",
+    "3a3cd00d7753",
+    "fda32346b201"
+   ],
+   "gpp_blob": "187ab8e1d16ba6c821533b36b23dc7c7d4a789f2",
    "vmid_blob": "f6c88b748fe4b7f4f94c0f73591668164517f34c"
   }
  }

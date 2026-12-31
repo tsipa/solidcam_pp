@@ -469,15 +469,13 @@ class FourthAxisIndexTests(LinkOracle, unittest.TestCase):
         Rotation', i4xIndexClearanceMode 0 'Z-Homing'), read from @init_post.
 
         A @fourth_axis index to 90 with direction 'ccw' rotates A=ACP(90)
-        after G75 Z and stays in G54 (no per-position offset). The ACP mode is
-        a CHARACTERIZATION of the PP's bff5ed0 direction mapping (direction
-        source: DESIGN-005, area B); the value, the homing and G54 are the
-        independent part.
+        after G75 Z and stays in G54 (no per-position offset). ACP is the
+        shorter way from 0 (test_rotary.py, index direction).
         """
         self._check_default_indexing()
 
     def _check_fourth_axis_single_word(self, source=None):
-        cases = [(90, 123, 'ccw', ('ACP', 90.0)), (-90, 45, 'cw', ('ACN', 270.0)), (270, 0, 'ccw', ('ACP', 270.0))]
+        cases = [(90, 123, 'ccw', ('ACP', 90.0)), (-90, 45, 'ccw', ('ACN', 270.0)), (270, 0, 'cw', ('ACN', 270.0))]
         for angle, stale_apos, direction, expected in cases:
             with self.subTest(angle=angle):
                 session = job_session(source)
@@ -491,9 +489,8 @@ class FourthAxisIndexTests(LinkOracle, unittest.TestCase):
         angle is not also copied into apos, a stale apos is cleared).
 
         One A word per index at the transform angle in the positive modulo
-        range (-90 -> 270); apos is 0 afterwards. The ACN/ACP mode is a
-        CHARACTERIZATION of the PP's own mapping since bff5ed0 (direction from
-        angle_4x_around_x_dir, cw -> ACN, ccw -> ACP; DESIGN-005, area B).
+        range (-90 -> 270); apos is 0 afterwards. ACN/ACP is the
+        shorter way, whatever angle_4x_around_x_dir says (test_rotary.py).
         """
         self._check_fourth_axis_single_word()
 

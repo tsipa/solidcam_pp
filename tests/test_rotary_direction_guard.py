@@ -50,10 +50,11 @@ class RotaryDirectionGuardTests(unittest.TestCase):
 
     @covers('PP-060')
     def test_wrong_way_feed_moves_stop_the_post(self):
-        """INDEPENDENT: module oracle. CAM 20 -> 10 (-10 degrees) with ACP would turn +350 degrees while the tool feeds."""
+        """INDEPENDENT: module oracle. CAM 20 -> 10 (-10 degrees) with ACP would turn +350 degrees while the tool feeds.
+        A @line takes the shorter way: +170 for CAM's -190."""
         cases = {
             'line_5x': dict(apos=10, dir5a='ccw', feed_type='feed_rate'),
-            'line': dict(apos=10, angle_4x_around_x_dir='ccw', feed_type='feed_rate'),
+            'line': dict(apos=-170, angle_4x_around_x_dir='ccw', feed_type='feed_rate'),
             'line_4x': dict(cpos=-10, dir5a='ccw', feed_type='feed_rate'),
             'line_5x link': dict(apos=10, dir5a='ccw', feed_type='feed_link', zpos=40),
         }
@@ -118,13 +119,13 @@ class RotaryDirectionGuardTests(unittest.TestCase):
 
     @covers('PP-060')
     def test_wrong_way_three_axis_rapid_without_rotation_homing_stops_the_post(self):
-        """INDEPENDENT: owner rule. A @rapid_move takes its word from angle_4x_around_x_dir; with the
-        rotation homing switched off it turns A at the current height, here +350 for CAM's -10."""
+        """INDEPENDENT: owner rule. A @rapid_move turns A the shorter way; with the rotation homing
+        switched off it does so at the current height, here +170 for CAM's -190."""
         for options in (dict(sHomestrroth=''), dict(bHomeroth=False)):
             with self.subTest(**options):
                 program = started(options=options)
                 program.ev('line_5x', zpos=30, feed=200, feed_type='feed_rate')
-                self.assert_wrong_way_stop(lambda: program.ev('rapid_move', xpos=20, apos=10,
+                self.assert_wrong_way_stop(lambda: program.ev('rapid_move', xpos=20, apos=-170,
                                                               angle_4x_around_x_dir='ccw'))
 
     @covers('PP-060')
