@@ -1,0 +1,48 @@
+# Fixtures synced from I:\Solid\tools\Fixtures: CAD only (SLDPRT/SLDASM/STEP/STL).
+
+# SolidWorks backups, lock files, previews, Parasolid exports
+Backup of*
+~$*
+Pics/
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.x_t
+
+# SolidCAM projects: a .PRT file plus a folder of the same name with operations,
+# toolpaths, generated geometry and a VERICUT export. Not fixtures.
+*.PRT
+*.prt
+*.PJ
+*.ppc
+*.tpath
+*.GEM
+*.FST
+*.FCT
+*.STF
+*.STFrm
+*.FSTF
+*.tlp
+*.gtg
+*.TAG
+*.ctl
+*.set
+*.fmr
+*.hfr
+*.dat.xml
+Version.info
+CheckPnt.txt
+LL/
+ToolTableGeoms/
+VERICUT/
+lock.lock
+*.log
+*.vctmp
+rotary_table/Lbracket/*/
+
+# Not used by any fixture assembly
+rotary_table/Lbracket/console.SLDASM
+rotary_table/Lbracket/H54-8-55.STEP
+160chuck/legacy/
