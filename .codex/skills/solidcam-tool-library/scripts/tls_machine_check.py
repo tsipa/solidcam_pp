@@ -56,9 +56,13 @@ def main():
         L = float(m['L'])
         if T not in lib:
             print(f'T{T}: NOT IN LIBRARY (L={L})'); continue
-        if len(lib[T]) > 1:
-            print(f'T{T}: DUPLICATE in library ({len(lib[T])} tools with this number)')
         r = lib[T][0]
+        if len(lib[T]) > 1:
+            # several cutters share one T (swapped in the same holder): compare with the closest one
+            ok = [x for x in lib[T] if x.get('VZ') is not None]
+            if ok:
+                r = min(ok, key=lambda x: abs(L - (-x['VZ'] + K)))
+            print(f"T{T}: {len(lib[T])} tools share this number in the library; closest: [{r.get('desc')}]")
         if r.get('nose') is None:
             print(f'T{T}: no cutter/VZ in library'); continue
         pred = -r['VZ'] + K; d = L - pred

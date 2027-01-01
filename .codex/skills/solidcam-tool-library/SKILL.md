@@ -142,7 +142,7 @@ What the script reports and what to do:
   - The cutter TL in the library is often not the real length (template default 80). If the user confirms the stick-out (T102: 60–70 in ER32-70, library TL 80), keep the holder and the cutter shape, and only set mount = TL − stick and VZ. The short grip in the library does not matter: the shank inside the holder is not simulated.
 - **MISMATCH fixed seat** (fbm, weldon): the stick-out cannot change. Either the holder drawing or the offset is wrong. Report it.
 - **NOT IN LIBRARY**: offer to add the tool. The user must say which cutter and which holder.
-- **DUPLICATE in library**: two tools share one T number (T102 exists twice right now). Report it.
+- **Several tools share one T number**: this can be intentional. T102 is BAP 300R 20 or EXN03R (LNMU), whichever the user has put in (user, 2027-01-01). The script compares with the closest one and names it. Do not delete or renumber such tools.
 - **Radius mismatch**: may be a wear offset, or an inch tool (weldon tools have D in inches). Report it; do not change it.
 
 Never change the library automatically from the machine table. Show the list of proposed changes, let the user confirm, then apply them.
