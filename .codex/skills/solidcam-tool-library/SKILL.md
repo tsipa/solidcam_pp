@@ -62,6 +62,8 @@ Scripts are in `scripts/`. Run them with `python -I`. They only read the library
 | BT40-ER25-70-1 > ER25UM-1 (Haas STL) | 70 | 62.5 | T998 | ER25, shank up to 16 |
 | BT40-ER32-70-1 > ER32UM-1 (Haas STL) | 70 | 62.5 | T997 | ER32, shank up to 20 |
 | BT40 > BT40 ER 25x100 | 100 | 92 | T988 | simple sketch, Ø42 (ER25 nut) |
+| BT40 > BT40 ER25 2.25in Lyndex B4007-0025-2.25 | 57.15 | 49.15 | T986 | Lyndex-Nikken, nose Ø42 (1.65 in); T877/T878 |
+| BT40 > BT40 ER25 4in Lyndex B4017-0025-4.00 | 101.6 | 93.6 | T985 | Lyndex-Nikken Pro, drawn as Ø42 cylinder; T876 |
 | BT40 > BT40 ER 32x100 | 100 | 92 | T993 | |
 | BT40 > BT40-ER25-36 | 36 | 28 | T989 | short Haas 04-0968 |
 | BT40 > BT40-ER32-36 | 36 | 28 | T990 | short Haas 04-0969 |
@@ -152,7 +154,7 @@ Never change the library automatically from the machine table. Show the list of 
 The user talks in shorthand, for example "т7 ер16" or "876 в er16 70 вылет 19". Map it this way:
 
 - `ер16`/`er16` with no length → ER 16x70 (T999). `er16 100` → T996. `er16 3.5in` / Lyndex → T987.
-- `er25` / `er32` with no length → the Haas STL 70 holders (T998 / T997). `er25 36` / `er32 36` → T989 / T990. `er25 100` → T988, `er32 100` → T993.
+- `er25` / `er32` with no length → the Haas STL 70 holders (T998 / T997). `er25 36` / `er32 36` → T989 / T990. `er25 100` → T988, `er32 100` → T993. Lyndex `er25 2.25in` → T986, `er25 4in` → T985.
 - A holder of unknown length ("some ER25"): compute the stick-out for each length from the machine offset and keep only the lengths that leave a sane stick-out and grip. If two remain, ask; the longer holder is the safer one in simulation.
 - `b10` / `b18` / drill chuck → T446 / T445. `апу` / `apu` → T444. `dc4` / `dc6` → T994 / T995.
 - Stick-out: if it is given, use it. Otherwise compute it from the machine offset: stick = L − K − nose.
@@ -183,10 +185,11 @@ The user wants cautious values.
 - EXN/LNMU high-feed clones: 0.2 mm/tooth (EXN02), 0.3 (EXN03). Never the catalog maximum.
 - HSS in steel: Vc about 20 m/min. Cheap carbide: about 40 m/min.
 - Thin or fragile cutters (1–3 mm, T-slot, thread mills T12/T936, T2, large HSS T520/T525): fz about 0.01.
+- In `Feeds`, `LeadIn` and `LeadOut` are **percent of the feed**, not mm/min (SolidCAM default 100). `Normal`, `Finish`, `Z` and `Link` are mm/min; `Spins` `Rate` and `Finish` are rpm. Each value is set twice: once in the Default condition set and once in the material set.
 - Templates T988–T999 stay at S1 F1 so that copied data is noticed.
 - Ask the material (HSS or carbide) if it is unclear.
 
-Current examples: T444/T445 (8 mm drill) 900 rpm / F100, T446 (5 mm drill) 1400 / F100, T876 (HSS T-slot 10x1.5) 650 / F40.
+Current examples: T444/T445 (8 mm drill) 900 rpm / F100, T446 (5 mm drill) 1400 / F100, T876 (HSS T-slot 10x1.5) 650 / F40, T877 (carbide T-slot 9.7, 3 teeth) 2000 / F150, finish F110 (user's choice); T878 (11.7) 1650 / F125, finish F90 (same Vc and chip load as T877).
 
 ## Sync and commit
 
