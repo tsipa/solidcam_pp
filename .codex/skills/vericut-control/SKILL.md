@@ -20,6 +20,7 @@ The tool library is `siemens_sinumerik_828d\noname_vmc500_4x\tools\ToolsAssembli
 - Use it for tool geometry, speeds and feeds.
 - The old `ToolsAssemblies.tls` was removed from the repo and from `I:\Solid\tools`; do not restore or use it.
 - The separate `vericut\ToolsAssemblies.tls` is Vericut tooling data, not this library; leave it alone unless asked.
+- For editing tools, holders, stick-out and machine offset checks use the `solidcam-tool-library` skill.
 
 ## Workflow
 
